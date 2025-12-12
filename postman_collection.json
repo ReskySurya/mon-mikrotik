@@ -1,0 +1,657 @@
+{
+	"info": {
+		"_postman_id": "mikrotik-monitor-api",
+		"name": "MikroTik Monitor API",
+		"description": "Complete API collection for MikroTik Monitor Backend",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "routerHost",
+			"value": "192.168.1.1",
+			"type": "string"
+		},
+		{
+			"key": "routerUsername",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "routerPassword",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "🔓 Public",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": ["{{baseUrl}}"],
+							"path": ["health"]
+						}
+					}
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"    console.log('Token saved to collection variables');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"admin\",\n    \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "👤 Auth",
+			"item": [
+				{
+					"name": "Get Current User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "me"]
+						}
+					}
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"current_password\": \"admin123\",\n    \"new_password\": \"newpassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/change-password",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "change-password"]
+						}
+					}
+				},
+				{
+					"name": "Register User (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"newuser\",\n    \"password\": \"password123\",\n    \"role\": \"user\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "List Users (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["users"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "📡 Router Management",
+			"item": [
+				{
+					"name": "List Routers",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routers",
+							"host": ["{{baseUrl}}"],
+							"path": ["routers"]
+						}
+					}
+				},
+				{
+					"name": "Get Router by Host",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routers/{{routerHost}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["routers", "{{routerHost}}"]
+						}
+					}
+				},
+				{
+					"name": "Add Router",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"name\": \"Main Router\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\",\n    \"wan_interface\": \"ether1\",\n    \"monitored_interfaces\": [\"ether1\", \"ether2\"],\n    \"check_interval\": 30\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/routers",
+							"host": ["{{baseUrl}}"],
+							"path": ["routers"]
+						}
+					}
+				},
+				{
+					"name": "Update Router",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Updated Router Name\",\n    \"monitored_interfaces\": [\"ether1\", \"ether2\", \"wlan1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/routers/{{routerHost}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["routers", "{{routerHost}}"]
+						}
+					}
+				},
+				{
+					"name": "Delete Router",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routers/{{routerHost}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["routers", "{{routerHost}}"]
+						}
+					}
+				},
+				{
+					"name": "Get Router Alert Config",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routers/{{routerHost}}/config",
+							"host": ["{{baseUrl}}"],
+							"path": ["routers", "{{routerHost}}", "config"]
+						}
+					}
+				},
+				{
+					"name": "Update Router Alert Config",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"cpu_warning_threshold\": 80,\n    \"cpu_critical_threshold\": 95,\n    \"memory_warning_threshold\": 85,\n    \"memory_critical_threshold\": 95,\n    \"alerts_enabled\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/routers/{{routerHost}}/config",
+							"host": ["{{baseUrl}}"],
+							"path": ["routers", "{{routerHost}}", "config"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "🚨 Alerts",
+			"item": [
+				{
+					"name": "List Active Alerts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/alerts",
+							"host": ["{{baseUrl}}"],
+							"path": ["alerts"]
+						}
+					}
+				},
+				{
+					"name": "List Alerts by Router",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/alerts?router_host={{routerHost}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["alerts"],
+							"query": [
+								{
+									"key": "router_host",
+									"value": "{{routerHost}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Alert Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/alerts/stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["alerts", "stats"]
+						}
+					}
+				},
+				{
+					"name": "Get Alert History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/alerts/history?limit=50",
+							"host": ["{{baseUrl}}"],
+							"path": ["alerts", "history"],
+							"query": [
+								{
+									"key": "limit",
+									"value": "50"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Acknowledge Alert",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"acked_by\": \"admin\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/alerts/:id/ack",
+							"host": ["{{baseUrl}}"],
+							"path": ["alerts", ":id", "ack"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "alert-id-here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Resolve Alert",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/alerts/:id/resolve",
+							"host": ["{{baseUrl}}"],
+							"path": ["alerts", ":id", "resolve"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "alert-id-here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Acknowledge All Alerts",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"acked_by\": \"admin\",\n    \"router_host\": \"{{routerHost}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/alerts/ack-all",
+							"host": ["{{baseUrl}}"],
+							"path": ["alerts", "ack-all"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "📊 Direct Router Queries",
+			"item": [
+				{
+					"name": "Get Router Info",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/router/info",
+							"host": ["{{baseUrl}}"],
+							"path": ["router", "info"]
+						}
+					}
+				},
+				{
+					"name": "Get Interfaces",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/router/interfaces",
+							"host": ["{{baseUrl}}"],
+							"path": ["router", "interfaces"]
+						}
+					}
+				},
+				{
+					"name": "Get Traffic",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\",\n    \"interface\": \"ether1\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/router/traffic",
+							"host": ["{{baseUrl}}"],
+							"path": ["router", "traffic"]
+						}
+					}
+				},
+				{
+					"name": "Get CPU/Memory Usage",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/router/resources",
+							"host": ["{{baseUrl}}"],
+							"path": ["router", "resources"]
+						}
+					}
+				},
+				{
+					"name": "Get Netwatch Status",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/router/netwatch",
+							"host": ["{{baseUrl}}"],
+							"path": ["router", "netwatch"]
+						}
+					}
+				},
+				{
+					"name": "Get System Logs",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\",\n    \"topics\": \"\",\n    \"limit\": 50\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/router/logs",
+							"host": ["{{baseUrl}}"],
+							"path": ["router", "logs"]
+						}
+					}
+				},
+				{
+					"name": "Get Log Statistics",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/router/logs/stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["router", "logs", "stats"]
+						}
+					}
+				},
+				{
+					"name": "Get DHCP Leases",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/router/dhcp/leases",
+							"host": ["{{baseUrl}}"],
+							"path": ["router", "dhcp", "leases"]
+						}
+					}
+				},
+				{
+					"name": "Get Active DHCP Leases",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/router/dhcp/leases/active",
+							"host": ["{{baseUrl}}"],
+							"path": ["router", "dhcp", "leases", "active"]
+						}
+					}
+				},
+				{
+					"name": "Get DHCP Lease Statistics",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/router/dhcp/leases/stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["router", "dhcp", "leases", "stats"]
+						}
+					}
+				},
+				{
+					"name": "Get DHCP Servers",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"host\": \"{{routerHost}}\",\n    \"username\": \"{{routerUsername}}\",\n    \"password\": \"{{routerPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/router/dhcp/servers",
+							"host": ["{{baseUrl}}"],
+							"path": ["router", "dhcp", "servers"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
